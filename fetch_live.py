@@ -96,6 +96,7 @@ def fetch_live_prices():
     print(f"Keeping dates from {cutoff_date.date()} onward")
 
     print(f"Successfully fetched {len(df)} records.")
+    print("State values:", df["state"].dropna().unique().tolist())
     print(f"Latest reporting date: {df['arrival_date'].max().date()}")
     print(f"Saved to: {LIVE_FILE}")
 
