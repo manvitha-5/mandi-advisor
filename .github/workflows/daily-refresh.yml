@@ -1,0 +1,42 @@
+
+name: Daily Mandi Price Refresh
+
+on:
+  schedule:
+    - cron: "30 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Fetch latest mandi prices
+        run: python fetch_live.py
+
+      - name: Clean and process data
+        run: python clean_data.py
+
+      - name: Save updated datasets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/live/mandi_latest.csv data/prices.csv data/prices_by_variety.csv data/mandis.csv
+          git diff --cached --quiet || git commit -m "Daily mandi price refresh"
+          git push
