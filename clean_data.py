@@ -237,6 +237,8 @@ def clean_source(raw, source_name):
     initial_count = len(df)
 
     # Karnataka only. This avoids matching unrelated state names by substring.
+    print("DEBUG state values:", [repr(x) for x in df["state"].dropna().unique()[:10]])
+    print("DEBUG state dtype:", df["state"].dtype)
     state_values = df["state"].astype("string").str.strip().str.casefold()
     df = df[state_values.eq("karnataka")].copy()
 
