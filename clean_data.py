@@ -206,7 +206,7 @@ def read_source(path, source_name):
 
     raw.columns = [standardise_column_name(c) for c in raw.columns]
     print("READ SOURCE - state column exists:", "state" in raw.columns)
-    print("READ SOURCE - state values:", raw["state"].dropna().unique()[:10] if "state" in raw.columns else "MISSING")
+    print("READ SOURCE - state values:", raw["state"].dropna().astype(str).unique()[:10] if "state" in raw.columns else "MISSING")
     print("READ SOURCE - columns:", raw.columns.tolist())
 
     missing = [column for column in REQUIRED_COLUMNS if column not in raw.columns]
