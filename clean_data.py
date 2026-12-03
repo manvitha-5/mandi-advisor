@@ -229,6 +229,11 @@ def read_source(path, source_name):
 
 def clean_source(raw, source_name):
     df = raw.copy()
+
+    # Remove duplicate column names
+    df.columns = df.columns.astype(str).str.strip()
+    df = df.loc[:, ~df.columns.duplicated()].copy()
+
     initial_count = len(df)
 
     # Karnataka only. This avoids matching unrelated state names by substring.
@@ -356,23 +361,20 @@ def clean_source(raw, source_name):
 def load_inputs():
     sources = []
 
-    if HISTORICAL_PARQUET.exists():
-        sources.append((HISTORICAL_PARQUET, "historical"))
-
+    # Prefer the rolling 3-day live dataset
     if LATEST_LIVE_CSV.exists():
         sources.append((LATEST_LIVE_CSV, "latest_live"))
 
-    # Backward-compatible fallback for projects that have not yet added
-    # the Parquet/live folders. Do not use generated prices.csv as raw input.
-    if not sources and LEGACY_RAW_CSV.exists():
+    # Use historical data only if live data is unavailable
+    elif HISTORICAL_PARQUET.exists():
+        sources.append((HISTORICAL_PARQUET, "historical"))
+
+    elif LEGACY_RAW_CSV.exists():
         sources.append((LEGACY_RAW_CSV, "historical"))
 
     if not sources:
         raise FileNotFoundError(
-            "No input dataset found. Expected at least one of:\n"
-            f" - {HISTORICAL_PARQUET}\n"
-            f" - {LATEST_LIVE_CSV}\n"
-            f" - {LEGACY_RAW_CSV}"
+            "No input dataset found."
         )
 
     cleaned_frames = []
