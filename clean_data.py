@@ -176,13 +176,14 @@ def parse_arrival_dates(series):
 
     values = series.astype("string").str.strip()
 
-    # pandas 2.x supports format='mixed'; keep a fallback for older versions.
-    try:
-        return pd.to_datetime(
-            values, format="mixed", dayfirst=True, errors="coerce"
-        )
-    except (TypeError, ValueError):
-        return pd.to_datetime(values, dayfirst=True, errors="coerce")
+    # Try exact formats first: format="mixed" + dayfirst misreads ISO
+    # dates such as 2026-12-04 as 12 April.
+    iso = pd.to_datetime(values, format="%Y-%m-%d", errors="coerce")
+    indian = pd.to_datetime(values, format="%d/%m/%Y", errors="coerce")
+    other = pd.to_datetime(
+        values.where(iso.isna() & indian.isna()), dayfirst=True, errors="coerce"
+    )
+    return iso.fillna(indian).fillna(other)
 
 
 REQUIRED_COLUMNS = [
@@ -205,9 +206,6 @@ def read_source(path, source_name):
         raw = pd.read_csv(path, low_memory=False)
 
     raw.columns = [standardise_column_name(c) for c in raw.columns]
-    print("READ SOURCE - state column exists:", "state" in raw.columns)
-    print("READ SOURCE - state values:", raw["state"].dropna().astype(str).unique()[:10] if "state" in raw.columns else "MISSING")
-    print("READ SOURCE - columns:", raw.columns.tolist())
 
     missing = [column for column in REQUIRED_COLUMNS if column not in raw.columns]
     if missing:
@@ -240,8 +238,6 @@ def clean_source(raw, source_name):
     initial_count = len(df)
 
     # Karnataka only. This avoids matching unrelated state names by substring.
-    print("DEBUG state values:", [repr(x) for x in df["state"].dropna().unique()[:10]])
-    print("DEBUG state dtype:", df["state"].dtype)
     state_values = df["state"].astype("string").str.strip().str.casefold()
     df = df[state_values.eq("karnataka")].copy()
 
@@ -366,7 +362,7 @@ def clean_source(raw, source_name):
 def load_inputs():
     sources = []
 
-    # Prefer the rolling 3-day live dataset
+    # Prefer the rolling live dataset (see KEEP_DAYS in fetch_live.py)
     if LATEST_LIVE_CSV.exists():
         sources.append((LATEST_LIVE_CSV, "latest_live"))
 
