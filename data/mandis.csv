@@ -1,4 +1,6 @@
 market,district,lat,lon
+Bagalkot Apmc,Bagalkot,16.18,75.7
+Bilagi Apmc,Bagalkot,16.18,75.7
 Hungund Apmc,Bagalkot,16.18,75.7
 Kampli Apmc,Ballari,15.14,76.92
 Belgaum Apmc,Belagavi,15.85,74.5
@@ -8,34 +10,51 @@ Binny Mill (Ff&V) Bengaluru Apmc,Bengaluru,12.97,77.59
 Doddaballapur Apmc,Bengaluru Rural,13.3,77.54
 Hoskote Apmc,Bengaluru Rural,13.3,77.54
 Channapatna Apmc,Bengaluru South,12.72,77.28
+Kanakapura Apmc,Bengaluru South,12.72,77.28
 Ramanagara Apmc,Bengaluru South,12.72,77.28
 Basava Kalayana Apmc,Bidar,17.91,77.52
 Bidar Apmc,Bidar,17.91,77.52
 Chamarajanagar Apmc,Chamarajanagar,11.93,76.94
 Gundlupet Apmc,Chamarajanagar,11.93,76.94
 Bagepalli Apmc,Chikkaballapur,13.44,77.73
+Chickkaballapura Apmc,Chikkaballapur,13.44,77.73
 Chintamani Apmc,Chikkaballapur,13.44,77.73
 Gauribidanur Apmc,Chikkaballapur,13.44,77.73
+Chikkamagaluru Apmc,Chikkamagaluru,13.32,75.78
 Kadur Apmc,Chikkamagaluru,13.32,75.78
+Tarikere Apmc,Chikkamagaluru,13.32,75.78
 Bantwala Apmc,Dakshina Kannada,12.91,74.86
+Mangaluru Apmc,Dakshina Kannada,12.91,74.86
 Davangere Apmc,Davanagere,14.46,75.92
 Honnali Apmc,Davanagere,14.46,75.92
 Apmc Hubballi,Dharwad,15.46,75.01
 Gadag Apmc,Gadag,15.42,75.63
 Laxmeshwar Apmc,Gadag,15.42,75.63
+Arakalgud Apmc,Hassan,13.01,76.1
+Arasikere Apmc,Hassan,13.01,76.1
+Belur Apmc,Hassan,13.01,76.1
+Channarayapatna Apmc,Hassan,13.01,76.1
+Hassan Apmc,Hassan,13.01,76.1
 Ranebennur Apmc,Haveri,14.79,75.4
 Kalaburagi Apmc,Kalaburagi,17.33,76.83
 Somvarpet Apmc,Kodagu,12.42,75.74
 Bangarpet Apmc,Kolar,13.14,78.13
 Kolar Apmc,Kolar,13.14,78.13
 Malur Apmc,Kolar,13.14,78.13
+Mulbagal Apmc,Kolar,13.14,78.13
 Srinivasapur Apmc,Kolar,13.14,78.13
 Gangavathi Apmc,Koppal,15.35,76.15
+K.R. Pet Apmc,Mandya,12.52,76.9
 Mandya Apmc,Mandya,12.52,76.9
+Nagamangala Apmc,Mandya,12.52,76.9
 Srirangapattana Apmc,Mandya,12.52,76.9
+Hunsur Apmc,Mysuru,12.3,76.64
 Mysuru Apmc,Mysuru,12.3,76.64
 Nanjangud Apmc,Mysuru,12.3,76.64
+T. Narasipura Apmc,Mysuru,12.3,76.64
 Sindhanur Apmc,Raichur,16.21,77.34
 Shimoga Apmc,Shivamogga,13.93,75.57
+Tumakuru Apmc,Tumakuru,13.34,77.12
 Udupi Apmc,Udupi,13.34,74.74
+Hospet Apmc,Vijayanagara,15.27,76.39
 Vijayapura Apmc,Vijayapura,16.83,75.71
