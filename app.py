@@ -42,7 +42,7 @@ if "lang" not in st.session_state:
                 unsafe_allow_html=True)
     st.markdown("### Choose your language · भाषा चुनें · ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ")
     for col, (label, code) in zip(st.columns(3), LANGS.items()):
-        if col.button(label, use_container_width=True, type="primary", key=f"lang_{code}"):
+        if col.button(label, width="stretch", type="primary", key=f"lang_{code}"):
             st.session_state.lang = code
             st.rerun()
     st.stop()
@@ -189,7 +189,7 @@ variety_choice = st.selectbox(
     help="Choose Overall average or a specific variety and grade.",
 )
 
-submitted = st.button(tr("find"), type="primary", use_container_width=True)
+submitted = st.button(tr("find"), type="primary", width="stretch")
 if submitted:
     st.session_state.query = (district, crop, qty, target, variety_choice)
 
@@ -298,7 +298,7 @@ else:
         show = pd.DataFrame({tr("mandi"): ranked["disp"], tr("price"): ranked["price"],
                              tr("distance"): ranked["distance_km"], tr("net"): ranked["net_profit"],
                              tr("swings"): ranked["stability"].map(tr)})
-        st.dataframe(show, use_container_width=True, hide_index=True)
+        st.dataframe(show, width="stretch", hide_index=True)
  
     with tabs[1]:
         st.markdown(f"**{tr('net')}**")
@@ -401,4 +401,3 @@ else:
         st.download_button(tr("dl"), ranked.to_csv(index=False), "mandi_report.csv", "text/csv")
  
 st.markdown(f'<div class="footer">{tr("footer")}</div>', unsafe_allow_html=True)
- 
