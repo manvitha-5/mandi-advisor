@@ -38,6 +38,11 @@ HISTORICAL_PARQUET = DATA_DIR / "raw" / "mandi_daily_2026.parquet"
 LATEST_LIVE_CSV = DATA_DIR / "live" / "mandi_latest.csv"
 LEGACY_RAW_CSV = DATA_DIR / "raw_prices_backup.csv"
 
+# Fixed one-time download from agmarknet.gov.in ("All Type of Report",
+# Karnataka, Vegetables, market-wise, date-wise). It gives the trend tab
+# about a month of history. It is never modified, so it never grows.
+HISTORY_CSV = DATA_DIR / "history" / "karnataka_history.csv"
+
 OUTPUT_PRICES = DATA_DIR / "prices.csv"
 OUTPUT_VARIETY_PRICES = DATA_DIR / "prices_by_variety.csv"
 OUTPUT_MANDIS = DATA_DIR / "mandis.csv"
@@ -115,6 +120,7 @@ DISTRICT_ALIASES = {
     "chamaraj nagar": "Chamarajanagar",
     "chamrajnagar": "Chamarajanagar",
     "bangalore rural": "Bengaluru Rural",
+    "vijayanagar": "Vijayanagara",
 }
 
 DISTRICT_COORDINATES = {
@@ -146,6 +152,7 @@ DISTRICT_COORDINATES = {
     "Tumakuru": (13.34, 77.12),
     "Udupi": (13.34, 74.74),
     "Uttara Kannada": (14.80, 74.12),
+    "Vijayanagara": (15.27, 76.39),
     "Vijayapura": (16.83, 75.71),
     "Yadgir": (16.77, 77.14),
 }
@@ -496,6 +503,34 @@ def build_app_prices(variety_prices):
 # 9. Build mandi coordinates
 # ---------------------------------------------------------------------
 
+def add_history(app_prices):
+    """Add the fixed Agmarknet history to the overall app prices.
+
+    Live data wins whenever the same market/crop/date is in both. History is
+    only used for the overall price view (it has no variety detail).
+    """
+    if not HISTORY_CSV.exists():
+        return app_prices
+
+    raw = read_source(HISTORY_CSV, "history")
+    cleaned, report = clean_source(raw, "history")
+    print(f"History rows used: {report['clean_rows']} "
+          f"(from {HISTORY_CSV.relative_to(PROJECT_DIR)})")
+
+    history = (
+        cleaned.groupby(APP_KEYS, as_index=False, dropna=False)[PRICE_COLUMNS]
+        .mean()
+    )
+    history["arrival_date"] = history["arrival_date"].dt.strftime("%Y-%m-%d")
+    history[PRICE_COLUMNS] = history[PRICE_COLUMNS].round(2)
+
+    combined = pd.concat([history, app_prices], ignore_index=True)
+    combined = combined.drop_duplicates(subset=APP_KEYS, keep="last")
+    return combined.sort_values(
+        ["arrival_date", "district", "market", "commodity"]
+    ).reset_index(drop=True)
+
+
 def build_mandis(app_prices):
     mandis = app_prices[["market", "district"]].drop_duplicates().copy()
     mandis["lat"] = mandis["district"].map(
@@ -553,7 +588,7 @@ def main():
         )
 
     variety_prices = build_variety_dataset(combined)
-    app_prices = build_app_prices(variety_prices)
+    app_prices = add_history(build_app_prices(variety_prices))
     mandis = build_mandis(app_prices)
 
     if app_prices.empty:

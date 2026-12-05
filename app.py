@@ -232,10 +232,20 @@ else:
         )
         st.stop()
 
+    # Rank mandis only on fresh prices: the 3 newest reporting days (the live
+    # window). Older history rows are used only for the trend tab.
+    fresh_dates = sorted(prices["arrival_date"].dropna().unique())[-3:]
+    fresh = cp[cp["arrival_date"].isin(fresh_dates)]
+    if fresh.empty:
+        st.warning(
+            f"No mandi has reported a recent price for {crop} "
+            f"({selected_price_label}). Try another crop or variety."
+        )
+        st.stop()
     latest = (
-    cp.sort_values("arrival_date")
-    .groupby(["market", "district"])
-    .tail(1)[["market", "district", "modal_price"]]
+        fresh.sort_values("arrival_date")
+        .groupby(["market", "district"])
+        .tail(1)[["market", "district", "modal_price"]]
     )
     ranked = pd.DataFrame(
         rank_mandis(latest, mandis, farmer["lat"], farmer["lon"], crop, qty)
