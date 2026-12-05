@@ -309,21 +309,81 @@ else:
         st.bar_chart(costs)
  
     with tabs[2]:
-        trend = cp.groupby("arrival_date")["modal_price"].mean().reset_index()
-        label, _ = sell_signal(trend)
-        key = {"Rising": "rising", "Falling": "falling"}.get(label, "stable")
-        css = {"rising": "rise", "falling": "fall"}.get(key, "flat")
-        st.markdown(f'<span class="badge {css}">{tr("trend")}: {tr(key)}</span>', unsafe_allow_html=True)
-        out = wait_outlook(trend, crop, 3)
-        if out:
-            st.markdown(f"#### {tr('wait_title')}")
-            w1, w2, w3 = st.columns(3)
-            w1.metric(tr("chg"), f"{out['price_change_pct']:+.1f}%")
-            w2.metric(tr("loss"), f"-{out['storage_loss_pct']:.1f}%")
-            w3.metric(tr("netw"), f"{out['net_pct']:+.1f}%")
-            v = "v_wait" if out["net_pct"] > 2 else "v_sell" if out["net_pct"] < -2 else "v_either"
-            st.markdown(f"**{tr(v)}**")
-        st.line_chart(trend.tail(90).set_index("arrival_date")["modal_price"])
+        district_history = cp[cp["district"] == district].copy()
+
+        trend = (
+            district_history
+            .groupby("arrival_date", as_index=False)["modal_price"]
+            .mean()
+            .sort_values("arrival_date")
+        )
+
+        label, explanation = sell_signal(trend)
+
+        if label == "Unknown":
+            st.info(
+                "Not enough reliable price history for this crop "
+                "in the selected district."
+            )
+        else:
+            key = {
+                "Rising": "rising",
+                "Falling": "falling",
+                "Stable": "stable"
+            }[label]
+
+            css = {
+                "Rising": "rise",
+                "Falling": "fall",
+                "Stable": "flat"
+            }[label]
+
+            st.markdown(
+                f'<span class="badge {css}">'
+                f'{tr("trend")}: {tr(key)}</span>',
+                unsafe_allow_html=True
+            )
+
+            st.write(explanation)
+
+            out = wait_outlook(trend, crop, 3)
+
+            if out:
+                st.markdown(f"#### {tr('wait_title')}")
+
+                w1, w2, w3 = st.columns(3)
+                w1.metric(tr("chg"), f"{out['price_change_pct']:+.1f}%")
+                w2.metric(tr("loss"), f"-{out['storage_loss_pct']:.1f}%")
+                w3.metric(tr("netw"), f"{out['net_pct']:+.1f}%")
+
+                v = (
+                    "v_wait" if out["net_pct"] > 2
+                    else "v_sell" if out["net_pct"] < -2
+                    else "v_either"
+                )
+
+                st.markdown(f"**{tr(v)}**")
+
+        if not trend.empty:
+            trend_chart = (
+                trend.set_index("arrival_date")["modal_price"]
+                .asfreq("D")
+            )
+
+            st.markdown("#### Price history")
+            st.line_chart(trend_chart.tail(90))
+
+            latest_date = trend["arrival_date"].max()
+            recent_dates = trend[
+                trend["arrival_date"] >= latest_date - pd.Timedelta(days=6)
+            ]["arrival_date"].nunique()
+
+            st.caption(
+                f"Latest reported price: {latest_date:%d %b %Y} "
+                f"| Reporting days in the last 7 days: {recent_dates}"
+            )
+        else:
+            st.info("No price history available for this selection.")
  
     with tabs[3]:
         lines = [

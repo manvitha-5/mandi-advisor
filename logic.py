@@ -1,4 +1,5 @@
 from math import radians, sin, cos, asin, sqrt
+import pandas as pd
  
 # Fraction of value lost per day in transit (approximate, editable assumptions)
 SPOILAGE_PER_DAY = {
@@ -56,42 +57,109 @@ def rank_mandis(latest_prices, mandis, farmer_lat, farmer_lon, crop, qty_q, **kw
     return sorted(rows, key=lambda r: r["net_profit"], reverse=True)
  
  
+
+def prepare_price_history(history):
+    """Clean price history and calculate one average per reporting date."""
+    h = history.copy()
+
+    h["arrival_date"] = pd.to_datetime(
+        h["arrival_date"], errors="coerce"
+    )
+    h["modal_price"] = pd.to_numeric(
+        h["modal_price"], errors="coerce"
+    )
+
+    h = h.dropna(subset=["arrival_date", "modal_price"])
+    h = h[h["modal_price"] > 0]
+
+    # Multiple mandi records on the same date become one daily average.
+    h = (
+        h.groupby("arrival_date", as_index=False)["modal_price"]
+        .mean()
+        .sort_values("arrival_date")
+    )
+
+    return h
+
+
 def sell_signal(history):
-    """history: DataFrame with arrival_date and modal_price (one row per day).
-    Returns (label, explanation)."""
-    h = history.sort_values("arrival_date")
-    if len(h) < 14:
-        return "Unknown", "Not enough history to give a signal."
-    last7 = h.tail(7)["modal_price"].mean()
-    last30 = h.tail(30)["modal_price"].mean()
-    change = (last7 - last30) / last30 * 100
+    """Compare recent prices with the previous 30-day period."""
+    h = prepare_price_history(history)
+
+    if h["arrival_date"].nunique() < 14:
+        return "Unknown", "Not enough distinct reporting days."
+
+    latest_date = h["arrival_date"].max()
+    recent_start = latest_date - pd.Timedelta(days=6)
+    comparison_start = latest_date - pd.Timedelta(days=29)
+
+    recent = h[h["arrival_date"] >= recent_start]["modal_price"]
+    previous_30 = h[
+        h["arrival_date"] >= comparison_start
+    ]["modal_price"]
+
+    if len(recent) < 4 or len(previous_30) < 10:
+        return "Unknown", "Not enough recent price observations."
+
+    baseline = previous_30.mean()
+
+    if baseline <= 0:
+        return "Unknown", "Price history is invalid."
+
+    change = (recent.mean() - baseline) / baseline * 100
+
     if change > 3:
-        return "Rising", (f"Prices are up {change:.1f}% versus the 30-day average. "
-                          "Momentum is positive: consider waiting a few days if the crop can be stored.")
+        return "Rising", f"Recent prices are up {change:.1f}% against the 30-day average."
+
     if change < -3:
-        return "Falling", (f"Prices are down {abs(change):.1f}% versus the 30-day average. "
-                           "Consider selling soon.")
-    return "Stable", f"Prices are steady ({change:+.1f}% vs 30-day average). Sell when convenient."
- 
- 
-def wait_outlook(history, crop, days=7):
-    """Rough estimate of what waiting `days` days would do to take-home value.
-    Uses recent price movement minus storage loss. An estimate, not a guarantee."""
-    h = history.sort_values("arrival_date")
-    if len(h) < 21:
+        return "Falling", f"Recent prices are down {abs(change):.1f}% against the 30-day average."
+
+    return "Stable", f"Prices are relatively stable ({change:+.1f}%)."
+
+
+def wait_outlook(history, crop, days=3):
+    """Estimate the effect of waiting, after estimated storage loss."""
+    h = prepare_price_history(history)
+
+    if h["arrival_date"].nunique() < 14:
         return None
-    last7 = h.tail(7)["modal_price"].mean()
-    prev7 = h.iloc[-14:-7]["modal_price"].mean()
-    slope_per_day = (last7 - prev7) / 7
-    price_change_pct = slope_per_day * days / last7 * 100
+
+    latest_date = h["arrival_date"].max()
+
+    recent = h[
+        h["arrival_date"] >= latest_date - pd.Timedelta(days=6)
+    ]["modal_price"]
+
+    previous = h[
+        (h["arrival_date"] >= latest_date - pd.Timedelta(days=13))
+        & (h["arrival_date"] <= latest_date - pd.Timedelta(days=7))
+    ]["modal_price"]
+
+    if len(recent) < 4 or len(previous) < 4:
+        return None
+
+    current_price = recent.mean()
+
+    if current_price <= 0:
+        return None
+
+    # Approximate recent daily price movement.
+    daily_change = (recent.mean() - previous.mean()) / 7
+
+    price_change_pct = daily_change * days / current_price * 100
     storage_loss_pct = SPOILAGE_PER_DAY.get(crop, 0.002) * days * 100
     net_pct = price_change_pct - storage_loss_pct
+
     if net_pct > 2:
-        verdict = f"Waiting {days} days looks worthwhile."
+        verdict = f"Waiting {days} days may be worthwhile."
     elif net_pct < -2:
-        verdict = "Sell now. Waiting is likely to lose money."
+        verdict = "Selling now may be the better option."
     else:
-        verdict = "No big difference. Sell when convenient."
-    return {"price_change_pct": price_change_pct,
-            "storage_loss_pct": storage_loss_pct,
-            "net_pct": net_pct, "verdict": verdict}
+        verdict = "There is no strong price advantage to waiting."
+
+    return {
+        "price_change_pct": price_change_pct,
+        "storage_loss_pct": storage_loss_pct,
+        "net_pct": net_pct,
+        "verdict": verdict,
+    }
