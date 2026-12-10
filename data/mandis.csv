@@ -10,6 +10,8 @@ Channapatna Apmc,Bengaluru South,12.72,77.28
 Kanakapura Apmc,Bengaluru South,12.72,77.28
 Ramanagara Apmc,Bengaluru South,12.72,77.28
 Basava Kalayana Apmc,Bidar,17.91,77.52
+Bidar Apmc,Bidar,17.91,77.52
+Humanabad Apmc,Bidar,17.91,77.52
 Chamarajanagar Apmc,Chamarajanagar,11.93,76.94
 Gundlupet Apmc,Chamarajanagar,11.93,76.94
 Bagepalli Apmc,Chikkaballapur,13.44,77.73
@@ -20,7 +22,6 @@ Chikkamagaluru Apmc,Chikkamagaluru,13.32,75.78
 Kadur Apmc,Chikkamagaluru,13.32,75.78
 Tarikere Apmc,Chikkamagaluru,13.32,75.78
 Mangaluru Apmc,Dakshina Kannada,12.91,74.86
-Channagiri Apmc,Davanagere,14.46,75.92
 Davangere Apmc,Davanagere,14.46,75.92
 Honnali Apmc,Davanagere,14.46,75.92
 Apmc Hubballi,Dharwad,15.46,75.01
@@ -40,15 +41,19 @@ Malur Apmc,Kolar,13.14,78.13
 Mulbagal Apmc,Kolar,13.14,78.13
 Srinivasapur Apmc,Kolar,13.14,78.13
 Gangavathi Apmc,Koppal,15.35,76.15
+Koppal Apmc,Koppal,15.35,76.15
 K.R. Pet Apmc,Mandya,12.52,76.9
+Mandya Apmc,Mandya,12.52,76.9
 Nagamangala Apmc,Mandya,12.52,76.9
 Srirangapattana Apmc,Mandya,12.52,76.9
 Hunsur Apmc,Mysuru,12.3,76.64
 Mysuru Apmc,Mysuru,12.3,76.64
 Nanjangud Apmc,Mysuru,12.3,76.64
+Santhesargur Apmc,Mysuru,12.3,76.64
 T. Narasipura Apmc,Mysuru,12.3,76.64
+Yarahalli Apmc,Mysuru,12.3,76.64
 Sindhanur Apmc,Raichur,16.21,77.34
-Apmc Thirthahalli,Shivamogga,13.93,75.57
+Bhadravathi Apmc,Shivamogga,13.93,75.57
 Shikaripura Apmc,Shivamogga,13.93,75.57
 Shimoga Apmc,Shivamogga,13.93,75.57
 Tumakuru Apmc,Tumakuru,13.34,77.12
