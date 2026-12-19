@@ -1,7 +1,6 @@
 market,district,lat,lon
 Bagalkot Apmc,Bagalkot,16.18,75.7
 Bilagi Apmc,Bagalkot,16.18,75.7
-Ballari Apmc,Ballari,15.14,76.92
 Kampli Apmc,Ballari,15.14,76.92
 Belgaum Apmc,Belagavi,15.85,74.5
 Bengaluru Apmc,Bengaluru,12.97,77.59
@@ -34,6 +33,7 @@ Arasikere Apmc,Hassan,13.01,76.1
 Belur Apmc,Hassan,13.01,76.1
 Channarayapatna Apmc,Hassan,13.01,76.1
 Hassan Apmc,Hassan,13.01,76.1
+Haveri Apmc,Haveri,14.79,75.4
 Ranebennur Apmc,Haveri,14.79,75.4
 Kalaburagi Apmc,Kalaburagi,17.33,76.83
 Somvarpet Apmc,Kodagu,12.42,75.74
@@ -50,6 +50,7 @@ Nagamangala Apmc,Mandya,12.52,76.9
 Hunsur Apmc,Mysuru,12.3,76.64
 Mysuru Apmc,Mysuru,12.3,76.64
 Nanjangud Apmc,Mysuru,12.3,76.64
+Santhesargur Apmc,Mysuru,12.3,76.64
 T. Narasipura Apmc,Mysuru,12.3,76.64
 Yarahalli Apmc,Mysuru,12.3,76.64
 Sindhanur Apmc,Raichur,16.21,77.34
@@ -57,7 +58,6 @@ Bhadravathi Apmc,Shivamogga,13.93,75.57
 Shimoga Apmc,Shivamogga,13.93,75.57
 Tumakuru Apmc,Tumakuru,13.34,77.12
 Udupi Apmc,Udupi,13.34,74.74
-Sirsi Apmc,Uttara Kannada,14.8,74.12
 Hospet Apmc,Vijayanagara,15.27,76.39
 Talikot Apmc,Vijayapura,16.83,75.71
 Vijayapura Apmc,Vijayapura,16.83,75.71
